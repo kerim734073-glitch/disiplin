@@ -1,0 +1,17 @@
+{
+  "name": "Disiplin",
+  "short_name": "Disiplin",
+  "description": "Kerim'in 84 günlük disiplin takip uygulaması. Veriler yalnızca bu telefonda kalır.",
+  "lang": "tr",
+  "start_url": "/disiplin/",
+  "scope": "/disiplin/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4ead6",
+  "theme_color": "#E8641B",
+  "icons": [
+    { "src": "/disiplin/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/disiplin/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/disiplin/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
