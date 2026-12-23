@@ -4,6 +4,14 @@ Kerim'in 84 günlük disiplin takip uygulaması. 24 Aralık 2026 – 17 Mart 202
 
 **Uygulama:** [https://kerim734073-glitch.github.io/disiplin/](https://kerim734073-glitch.github.io/disiplin/)
 
+İlk kez yayınlamak için GitHub Pages'i bir kez açman gerekir:
+
+1. [Depo ayarları → Pages](https://github.com/kerim734073-glitch/disiplin/settings/pages) sayfasını aç.
+2. **Build and deployment** altında **Source** olarak **GitHub Actions** seç.
+3. [Actions](https://github.com/kerim734073-glitch/disiplin/actions) sayfasında **GitHub Pages** iş akışını açıp **Re-run all jobs** de.
+
+Bundan sonra `main` dalına gelen her güncelleme kendiliğinden yayınlanır.
+
 Bu uygulama tamamen senin telefonunda çalışır. Hesap yok, sunucu yok, ücretli servis yok. Kayıtların yalnızca bu cihazda saklanır.
 
 ## Ana ekrana ekleme (Android, Chrome)
@@ -41,4 +49,4 @@ npm run build
 npm run preview
 ```
 
-`main` dalına gelen her güncelleme GitHub Pages'e otomatik yayınlanır. Yeni sürüm gelince uygulama **Yeni sürüm var — yenile** der; kayıtların silinmez.
+Pages açıldıktan sonra `main` dalına gelen her güncelleme GitHub Pages'e otomatik yayınlanır. Yeni sürüm gelince uygulama **Yeni sürüm var — yenile** der; kayıtların silinmez.
