@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.1.1";
 
 function swVersionPlugin() {
   return {
