@@ -12,16 +12,21 @@ import {
 } from "./storage";
 import { THEMES, themeById, tint } from "./themes";
 import { Timers } from "./Timers";
+import {
+  IconBook, IconCalendar, IconChart, IconCheck, IconDumbbell, IconFlame, IconHome,
+  IconLeaf, IconPages, IconScale, IconSettings, IconStar, IconTimer, IconTrophy,
+} from "./Icons";
 import "./styles.css";
+import type { ReactNode } from "react";
 
 type TabId = "panel" | "bugun" | "takvim" | "ilerleme" | "program" | "rehber" | "ayarlar";
-const TABS: { id: TabId; label: string; icon: string; color: string }[] = [
-  { id: "panel", label: "Panel", icon: "🏠", color: "#E8641B" },
-  { id: "bugun", label: "Bugün", icon: "✅", color: "#0F8F78" },
-  { id: "takvim", label: "Takvim", icon: "📅", color: "#C8962E" },
-  { id: "ilerleme", label: "İlerleme", icon: "📈", color: "#2F7DBD" },
-  { id: "program", label: "Program", icon: "🏋️", color: "#D64545" },
-  { id: "rehber", label: "Rehber", icon: "📖", color: "#6D55D6" },
+const TABS: { id: TabId; label: string; icon: ReactNode; colorKey: "orange" | "teal" | "gold" | "blue" | "red" | "purple" }[] = [
+  { id: "panel", label: "Panel", icon: <IconHome />, colorKey: "orange" },
+  { id: "bugun", label: "Bugün", icon: <IconCheck />, colorKey: "teal" },
+  { id: "takvim", label: "Takvim", icon: <IconCalendar />, colorKey: "gold" },
+  { id: "ilerleme", label: "İlerleme", icon: <IconChart />, colorKey: "blue" },
+  { id: "program", label: "Program", icon: <IconDumbbell />, colorKey: "red" },
+  { id: "rehber", label: "Rehber", icon: <IconBook />, colorKey: "purple" },
 ];
 
 function applyTheme(id: ThemeId) {
@@ -192,7 +197,8 @@ export default function App() {
   const selReasons: Record<string, string> = selLog ? (selLog.reasons ?? {}) : selDraft.r;
   const selScore = scoreOf(sel, selMarks, selExt);
   const selReading = readingOf(sel);
-  const failed = selTasks.filter((tk) => selMarks[tk.id] !== "ok");
+  const missed = selTasks.filter((tk) => selMarks[tk.id] === "no");
+  const unmarkedTasks = selTasks.filter((tk) => !selMarks[tk.id]);
   const markedCount = selTasks.filter((tk) => selMarks[tk.id]).length;
   const progressDay = today < 0 ? 0 : today >= TOTAL ? TOTAL : today + 1;
   const progressText = today < 0
@@ -340,9 +346,9 @@ export default function App() {
     );
   };
 
-  const statCard = (icon: string, value: string, name: string, color: string) => (
+  const statCard = (icon: ReactNode, value: string, name: string, color: string) => (
     <div className="stat" style={{ background: tint(color, theme.dark ? 0.19 : 0.13), border: "1px solid " + tint(color, 0.25) }}>
-      <span aria-hidden="true" style={{ fontSize: 24, lineHeight: 1 }}>{icon}</span>
+      <span className="ico" aria-hidden="true" style={{ background: tint(color, 0.18), color }}>{icon}</span>
       <div style={{ minWidth: 0 }}>
         <div className="v">{value}</div>
         <div className="n">{name}</div>
@@ -376,20 +382,25 @@ export default function App() {
       )}
 
       <div className="hero">
-        <div className="hero-kicker">12 hafta · 24 Aralık 2026 – 17 Mart 2027</div>
-        <h1>Kırılmaz rutin burada, Kerim.</h1>
-        <p>{progressText}</p>
-      </div>
-      <div className="top-actions">
-        <button type="button" className="small-btn" onClick={() => goTab("ayarlar")}>Ayarlar</button>
+        <div className="hero-row">
+          <div>
+            <div className="hero-kicker">12 hafta · 24 Aralık 2026 – 17 Mart 2027</div>
+            <h1>Kırılmaz rutin burada, Kerim.</h1>
+            <p>{progressText}</p>
+          </div>
+          <button type="button" className="icon-btn" aria-label="Ayarlar" onClick={() => goTab("ayarlar")}>
+            <IconSettings />
+          </button>
+        </div>
       </div>
       <div className="tabs" role="tablist" aria-label="Bölümler">
         {TABS.map((tb) => {
           const active = tab === tb.id;
+          const color = theme[tb.colorKey];
           return (
             <button key={tb.id} type="button" role="tab" aria-selected={active} className={"tab" + (active ? " active" : "")}
               onClick={() => goTab(tb.id)}
-              style={{ background: active ? tb.color : "transparent", boxShadow: active ? "0 2px 6px " + tint(tb.color, 0.35) : "none" }}>
+              style={{ background: active ? color : "transparent", boxShadow: active ? "0 2px 6px " + tint(color, 0.35) : "none" }}>
               <span className="ico" aria-hidden="true">{tb.icon}</span>
               <span className="lab">{tb.label}</span>
             </button>
@@ -424,22 +435,22 @@ export default function App() {
             </div>
           </div>
           <div className="stats">
-            {statCard("🔥", String(stats.cur), "Güncel seri", theme.orange)}
-            {statCard("🏆", String(stats.longest), "En uzun seri", theme.gold)}
-            {statCard("⭐", lastScore !== null ? fmtScore(lastScore) : "–", lastScoreDay !== null ? "Son puan · " + shortDate(lastScoreDay) : "Son puan", theme.red)}
-            {statCard("📊", avg7 !== null ? fmtScore(avg7) : "–", "Son 7 gün ortalaması", theme.blue)}
-            {statCard("📖", String(stats.pages), "Okunan sayfa", theme.purple)}
-            {statCard("✅", panelMarked + " / " + panelTasks.length, logOf(panelDay) ? "Bugünün görevleri · kaydedildi" : "Bugünün görevleri · işaretlenen", theme.teal)}
+            {statCard(<IconFlame size={20} />, String(stats.cur), "Güncel seri", theme.orange)}
+            {statCard(<IconTrophy size={20} />, String(stats.longest), "En uzun seri", theme.gold)}
+            {statCard(<IconStar size={20} />, lastScore !== null ? fmtScore(lastScore) : "–", lastScoreDay !== null ? "Son puan · " + shortDate(lastScoreDay) : "Son puan", theme.red)}
+            {statCard(<IconChart size={20} />, avg7 !== null ? fmtScore(avg7) : "–", "Son 7 gün ortalaması", theme.blue)}
+            {statCard(<IconPages size={20} />, String(stats.pages), "Okunan sayfa", theme.purple)}
+            {statCard(<IconCheck size={20} />, panelMarked + " / " + panelTasks.length, logOf(panelDay) ? "Bugünün görevleri · kaydedildi" : "Bugünün görevleri · işaretlenen", theme.teal)}
           </div>
           <div className="stack" style={{ marginTop: 8 }}>
             <div className="card" style={{ padding: 12, borderLeft: "4px solid " + theme.purple }}>
-              <div style={{ fontSize: 12.5, fontWeight: 800, color: theme.purple }}>📚 BUGÜNÜN OKUMASI</div>
+              <div style={{ fontSize: 12.5, fontWeight: 800, color: theme.purple, display: "flex", alignItems: "center", gap: 6 }}><IconBook size={16} /> BUGÜNÜN OKUMASI</div>
               <div style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>{panelReading.book ? panelReading.book.title : "Kendi seçtiğin kitap"}</div>
               <div style={{ fontSize: 14 }}>{panelReading.label}</div>
               {panelReading.book && <div style={{ fontSize: 13.5, marginTop: 3 }}><a href={panelReading.book.url} target="_blank" rel="noreferrer">Kitabı Gutenberg'de aç</a></div>}
             </div>
             <div className="card" style={{ padding: 12, borderLeft: "4px solid " + theme.gold }}>
-              <div style={{ fontSize: 12.5, fontWeight: 800, color: theme.gold }}>⚖️ SONRAKİ HAFTALIK KONTROL</div>
+              <div style={{ fontSize: 12.5, fontWeight: 800, color: theme.gold, display: "flex", alignItems: "center", gap: 6 }}><IconScale size={16} /> SONRAKİ HAFTALIK KONTROL</div>
               <div style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>{nextCheck !== null ? longDate(nextCheck) + (nextCheck === today ? " · bugün" : "") : "Program tamamlandı"}</div>
               <div className="muted" style={{ fontSize: 13 }}>Tartı, maksimum şınav ve çekiş testi; sonuçları pazar günü uygulamaya yaz.</div>
             </div>
@@ -615,7 +626,7 @@ export default function App() {
           </div>
 
           <details className="card" style={{ borderTop: "4px solid " + theme.blue, padding: 12, marginTop: 12 }}>
-            <summary style={{ fontSize: 17, fontWeight: 800 }}>⏱ Dinlenme ve devre sayaçları</summary>
+            <summary style={{ fontSize: 17, fontWeight: 800, gap: 8 }}><IconTimer size={18} /> Dinlenme ve devre sayaçları</summary>
             <div style={{ marginTop: 10 }}>
               <Timers color={theme.blue} ink={theme.ink} soft={theme.inkSoft} edge={theme.paperEdge} bg={theme.paper} />
             </div>
@@ -638,10 +649,10 @@ export default function App() {
                     {selLog.correction && <div><div className="muted" style={{ fontSize: 12, fontWeight: 700 }}>Hangi hatamı düzelttim / hangi yanlışı yapmadım?</div><div>{selLog.correction}</div></div>}
                   </div>
                 )}
-                {failed.length > 0 && (
+                {missed.length > 0 && (
                   <div style={{ marginTop: 8 }}>
-                    <div style={{ fontSize: 14, fontWeight: 700 }}>Yapamadıkların</div>
-                    {failed.map((tk) => (
+                    <div style={{ fontSize: 14, fontWeight: 700 }}>Hayır dediğin görevler</div>
+                    {missed.map((tk) => (
                       <div key={tk.id} style={{ fontSize: 14, padding: "5px 0", borderBottom: "1px solid " + theme.line }}>
                         <span style={{ color: theme.red, fontWeight: 700 }}>✗</span> {tk.name}
                         {selReasons[tk.id] ? <span className="muted"> · {selReasons[tk.id]}</span> : null}
@@ -650,18 +661,21 @@ export default function App() {
                     ))}
                   </div>
                 )}
+                {unmarkedTasks.length > 0 && (
+                  <div className="muted" style={{ marginTop: 8, fontSize: 13 }}>İşaretlenmeyen {unmarkedTasks.length} görev 0 sayıldı.</div>
+                )}
                 <button type="button" className="small-btn" style={{ marginTop: 12, width: "100%" }} onClick={reopenDay}>Bu günü yeniden düzenle</button>
               </div>
             ) : (
               <div>
-                {failed.length > 0 ? (
+                {missed.length > 0 ? (
                   <div>
-                    <div style={{ fontSize: 15, fontWeight: 700 }}>Yapamadığın görevler ve sebepleri</div>
-                    <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>✗ işaretlediklerin ve hiç işaretlemediklerin burada. Kısaca nedenini yazabilirsin; sebep senin elinde değilse kutuyu işaretle.</div>
-                    {failed.map((tk) => (
+                    <div style={{ fontSize: 15, fontWeight: 700 }}>Neden?</div>
+                    <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>Yalnızca ✗ işaretlediğin görevler için. İstersen kısaca yaz; sebep senin elinde değilse kutuyu işaretle.</div>
+                    {missed.map((tk) => (
                       <div key={tk.id} className="fail-box">
-                        <div style={{ fontSize: 14, fontWeight: 700, color: theme.red }}>✗ {tk.name}{tk.dose ? " · " + tk.dose : ""}{!selMarks[tk.id] ? " (işaretlenmedi)" : ""}</div>
-                        <input className="field" style={{ marginTop: 6 }} type="text" value={selDraft.r[tk.id] ?? ""} placeholder="Neden yapamadın?"
+                        <div style={{ fontSize: 14, fontWeight: 700, color: theme.red }}>✗ {tk.name}{tk.dose ? " · " + tk.dose : ""}</div>
+                        <input className="field" style={{ marginTop: 6 }} type="text" value={selDraft.r[tk.id] ?? ""} placeholder="Neden?"
                           onChange={onText((v) => patchDraft(sel, (d) => ({ ...d, r: { ...d.r, [tk.id]: v } })))} />
                         <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, fontSize: 14, cursor: "pointer", minHeight: 44 }}>
                           <input type="checkbox" checked={!!selDraft.x[tk.id]} onChange={() => patchDraft(sel, (d) => ({ ...d, x: { ...d.x, [tk.id]: !d.x[tk.id] } }))} style={{ width: 20, height: 20 }} />
@@ -671,7 +685,10 @@ export default function App() {
                     ))}
                   </div>
                 ) : (
-                  <div style={{ fontSize: 15, fontWeight: 600 }}>Bütün görevler ✓. Günü kapatmadan önce üç kısa notunu yaz.</div>
+                  <div style={{ fontSize: 15, fontWeight: 600 }}>Günü kapatmadan önce üç kısa notunu yaz.</div>
+                )}
+                {unmarkedTasks.length > 0 && (
+                  <div className="muted" style={{ marginTop: 8, fontSize: 13 }}>İşaretlemediğin görevler 0 sayılır. Sebep sorulmaz.</div>
                 )}
 
                 <div className="reflect">
@@ -854,7 +871,7 @@ export default function App() {
             ))}
           </div>
           <details className="card" style={{ marginTop: 8, padding: 12 }}>
-            <summary style={{ fontSize: 15, fontWeight: 800 }}>🧘 Günlük 10 dk mobilite</summary>
+            <summary style={{ fontSize: 15, fontWeight: 800, gap: 8 }}><IconLeaf size={18} /> Günlük 10 dk mobilite</summary>
             {MOBILITY.map((m) => (
               <div key={m.name} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "5px 0", fontSize: 14 }}>
                 <div><div>{m.name}</div>{m.note && <div className="muted" style={{ fontSize: 12 }}>{m.note}</div>}</div>
@@ -891,10 +908,10 @@ export default function App() {
         <>
           <div className="banner"><i style={{ background: theme.teal }} /><span>İlerleme</span></div>
           <div className="stats">
-            {statCard("🔥", String(stats.cur), "Güncel seri", theme.orange)}
-            {statCard("🏆", String(stats.longest), "En uzun seri", theme.gold)}
-            {statCard("📅", stats.total + " / 84", "Kaydedilen gün", theme.teal)}
-            {statCard("📖", String(stats.pages), "Okunan sayfa", theme.purple)}
+            {statCard(<IconFlame size={20} />, String(stats.cur), "Güncel seri", theme.orange)}
+            {statCard(<IconTrophy size={20} />, String(stats.longest), "En uzun seri", theme.gold)}
+            {statCard(<IconCalendar size={20} />, stats.total + " / 84", "Kaydedilen gün", theme.teal)}
+            {statCard(<IconPages size={20} />, String(stats.pages), "Okunan sayfa", theme.purple)}
           </div>
           {scorePts.length > 0 ? (
             <div className="card" style={{ marginTop: 10 }}>
@@ -1058,7 +1075,7 @@ export default function App() {
             {importMsg && <div style={{ marginTop: 8, fontSize: 14 }}>{importMsg}</div>}
           </div>
           <div className="card muted" style={{ marginTop: 8, fontSize: 13 }}>
-            Sürüm {typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "1.0.0"} · Veriler bu cihazda saklanır. Hesap yok, sunucu yok.
+            Sürüm {typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "1.1.0"} · Veriler bu cihazda saklanır. Hesap yok, sunucu yok.
           </div>
         </>
       )}

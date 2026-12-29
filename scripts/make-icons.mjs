@@ -52,10 +52,10 @@ function paintIcon(maskable) {
     const pad = maskable ? size * 0.12 : 0;
     const nx = (x - pad) / (size - pad * 2);
     const ny = (y - pad) / (size - pad * 2);
-    if (nx < 0 || ny < 0 || nx > 1 || ny > 1) return [232, 100, 27, 255];
-    const bg = [232, 100, 27, 255];
-    const cream = [251, 246, 234, 255];
-    const teal = [15, 143, 120, 255];
+    if (nx < 0 || ny < 0 || nx > 1 || ny > 1) return [217, 146, 18, 255];
+    const bg = [217, 146, 18, 255];
+    const cream = [255, 248, 228, 255];
+    const teal = [27, 138, 114, 255];
     const cx = 0.5, cy = 0.5;
     if (inCircle(nx, ny, cx, cy, 0.38) && !inCircle(nx, ny, cx, cy, 0.30)) return cream;
     const ang = Math.atan2(ny - cy, nx - cx);
