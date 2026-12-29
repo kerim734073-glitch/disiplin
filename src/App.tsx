@@ -197,8 +197,6 @@ export default function App() {
   const selReasons: Record<string, string> = selLog ? (selLog.reasons ?? {}) : selDraft.r;
   const selScore = scoreOf(sel, selMarks, selExt);
   const selReading = readingOf(sel);
-  const missed = selTasks.filter((tk) => selMarks[tk.id] === "no");
-  const unmarkedTasks = selTasks.filter((tk) => !selMarks[tk.id]);
   const markedCount = selTasks.filter((tk) => selMarks[tk.id]).length;
   const progressDay = today < 0 ? 0 : today >= TOTAL ? TOTAL : today + 1;
   const progressText = today < 0
@@ -527,7 +525,7 @@ export default function App() {
                             )}
                           </details>
                         )}
-                        {selRecorded && mk !== "ok" && (selReasons[tk.id] || selExt[tk.id]) && (
+                        {selRecorded && mk === "no" && (selReasons[tk.id] || selExt[tk.id]) && (
                           <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>
                             {selReasons[tk.id] ? "Sebep: " + selReasons[tk.id] : ""}{selReasons[tk.id] && selExt[tk.id] ? " · " : ""}{selExt[tk.id] ? "elimde olmayan sebep" : ""}
                           </div>
@@ -547,6 +545,17 @@ export default function App() {
                       {markBtn(tk, "ok")}
                       {markBtn(tk, "no")}
                     </div>
+                    {!selRecorded && mk === "no" && (
+                      <div className="fail-box" style={{ margin: "0 0 8px" }}>
+                        <label className="lbl" htmlFor={"why-" + tk.id}>Neden yapmadın?</label>
+                        <input id={"why-" + tk.id} className="field" type="text" value={selDraft.r[tk.id] ?? ""} placeholder="Neden yapmadın?"
+                          onChange={onText((v) => patchDraft(sel, (d) => ({ ...d, r: { ...d.r, [tk.id]: v } })))} />
+                        <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, fontSize: 14, cursor: "pointer", minHeight: 44 }}>
+                          <input type="checkbox" checked={!!selDraft.x[tk.id]} onChange={() => patchDraft(sel, (d) => ({ ...d, x: { ...d.x, [tk.id]: !d.x[tk.id] } }))} style={{ width: 20, height: 20 }} />
+                          Elimde olmayan bir sebep (puanın yarısı sayılır)
+                        </label>
+                      </div>
+                    )}
                     {tk.id === "mobilite" && (
                       <details style={{ margin: "6px 0" }}>
                         <summary style={{ fontSize: 13.5, color: theme.teal, fontWeight: 600 }}>Mobilite hareketlerini göster</summary>
@@ -649,47 +658,11 @@ export default function App() {
                     {selLog.correction && <div><div className="muted" style={{ fontSize: 12, fontWeight: 700 }}>Hangi hatamı düzelttim / hangi yanlışı yapmadım?</div><div>{selLog.correction}</div></div>}
                   </div>
                 )}
-                {missed.length > 0 && (
-                  <div style={{ marginTop: 8 }}>
-                    <div style={{ fontSize: 14, fontWeight: 700 }}>Hayır dediğin görevler</div>
-                    {missed.map((tk) => (
-                      <div key={tk.id} style={{ fontSize: 14, padding: "5px 0", borderBottom: "1px solid " + theme.line }}>
-                        <span style={{ color: theme.red, fontWeight: 700 }}>✗</span> {tk.name}
-                        {selReasons[tk.id] ? <span className="muted"> · {selReasons[tk.id]}</span> : null}
-                        {selExt[tk.id] ? <span className="muted"> · elimde olmayan sebep</span> : null}
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {unmarkedTasks.length > 0 && (
-                  <div className="muted" style={{ marginTop: 8, fontSize: 13 }}>İşaretlenmeyen {unmarkedTasks.length} görev 0 sayıldı.</div>
-                )}
                 <button type="button" className="small-btn" style={{ marginTop: 12, width: "100%" }} onClick={reopenDay}>Bu günü yeniden düzenle</button>
               </div>
             ) : (
               <div>
-                {missed.length > 0 ? (
-                  <div>
-                    <div style={{ fontSize: 15, fontWeight: 700 }}>Neden?</div>
-                    <div className="muted" style={{ fontSize: 13, marginTop: 2 }}>Yalnızca ✗ işaretlediğin görevler için. İstersen kısaca yaz; sebep senin elinde değilse kutuyu işaretle.</div>
-                    {missed.map((tk) => (
-                      <div key={tk.id} className="fail-box">
-                        <div style={{ fontSize: 14, fontWeight: 700, color: theme.red }}>✗ {tk.name}{tk.dose ? " · " + tk.dose : ""}</div>
-                        <input className="field" style={{ marginTop: 6 }} type="text" value={selDraft.r[tk.id] ?? ""} placeholder="Neden?"
-                          onChange={onText((v) => patchDraft(sel, (d) => ({ ...d, r: { ...d.r, [tk.id]: v } })))} />
-                        <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, fontSize: 14, cursor: "pointer", minHeight: 44 }}>
-                          <input type="checkbox" checked={!!selDraft.x[tk.id]} onChange={() => patchDraft(sel, (d) => ({ ...d, x: { ...d.x, [tk.id]: !d.x[tk.id] } }))} style={{ width: 20, height: 20 }} />
-                          Elimde olmayan bir sebep (puanın yarısı sayılır)
-                        </label>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div style={{ fontSize: 15, fontWeight: 600 }}>Günü kapatmadan önce üç kısa notunu yaz.</div>
-                )}
-                {unmarkedTasks.length > 0 && (
-                  <div className="muted" style={{ marginTop: 8, fontSize: 13 }}>İşaretlemediğin görevler 0 sayılır. Sebep sorulmaz.</div>
-                )}
+                <div style={{ fontSize: 15, fontWeight: 600 }}>Günü kapatmadan önce üç kısa notunu yaz.</div>
 
                 <div className="reflect">
                   <div>
@@ -801,12 +774,14 @@ export default function App() {
                 const sc = scoreOf(i, marksFromLog(log), log.external ?? {});
                 const tasks = tasksOf(i);
                 const reasons = tasks
-                  .filter((tk) => marksFromLog(log)[tk.id] !== "ok")
+                  .filter((tk) => marksFromLog(log)[tk.id] === "no")
                   .map((tk) => {
                     const why = (log.reasons ?? {})[tk.id];
                     const ext = (log.external ?? {})[tk.id];
+                    if (!why && !ext) return "";
                     return tk.name + (why ? ": " + why : "") + (ext ? " (elimde değil)" : "");
-                  });
+                  })
+                  .filter(Boolean);
                 const s = recordedScore(log, i);
                 return (
                   <div key={i} style={{ display: "grid", gridTemplateColumns: "58px 44px 52px 1fr", gap: 6, fontSize: 13.5, padding: "7px 0", borderBottom: "1px solid " + theme.line, cursor: "pointer" }}
@@ -814,7 +789,7 @@ export default function App() {
                     <div style={{ fontWeight: 600 }}>{shortDate(i)}</div>
                     <div style={{ fontWeight: 800, color: s !== null && s >= 8 ? theme.teal : s !== null && s < 5 ? theme.red : theme.ink }}>{s !== null ? fmtScore(s) : "–"}</div>
                     <div>{sc.ok + " / " + (sc.no + sc.unmarked)}</div>
-                    <div className="muted">{reasons.length ? reasons.join("; ") : "Hepsi tamam"}</div>
+                    <div className="muted">{reasons.length ? reasons.join("; ") : "–"}</div>
                   </div>
                 );
               })}
@@ -1075,7 +1050,7 @@ export default function App() {
             {importMsg && <div style={{ marginTop: 8, fontSize: 14 }}>{importMsg}</div>}
           </div>
           <div className="card muted" style={{ marginTop: 8, fontSize: 13 }}>
-            Sürüm {typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "1.1.0"} · Veriler bu cihazda saklanır. Hesap yok, sunucu yok.
+            Sürüm {typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "1.1.1"} · Veriler bu cihazda saklanır. Hesap yok, sunucu yok.
           </div>
         </>
       )}
